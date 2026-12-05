@@ -282,9 +282,9 @@ footer p:first-child{color:var(--text);font-weight:600;margin-bottom:4px}
 <script>
 // ===== НАСТРОЙКИ: меняй только эти три строки =====
 const SITE = {
-  appUrl: 'https://твой-сайт.netlify.app', // адрес твоего PWA
-  apkUrl: '',                              // например 'app.apk'; пусто = кнопка «Скоро»
-  author: 'Твоё имя'                       // имя автора в подвале
+  appUrl: 'https://vladislavroman93-pixel.github.io/SchoolScheduleApp/app.html', // адрес твоего PWA
+  apkUrl: 'app.apk', // ТЕПЕРЬ КНОПКА СКАЧИВАНИЯ РАБОТАЕТ
+  author: 'Твоё имя' // имя автора в подвале
 };
 
 // Подставляем настройки в страницу
@@ -296,7 +296,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 if (SITE.apkUrl) {
   const apk = document.getElementById('apk');
   apk.href = SITE.apkUrl;
-  apk.setAttribute('download', '');
+  apk.setAttribute('download', 'app.apk'); // Добавляем атрибут скачивания
   ['aria-disabled', 'title', 'role', 'tabindex'].forEach(name => apk.removeAttribute(name));
   document.getElementById('soon').remove();
 }
