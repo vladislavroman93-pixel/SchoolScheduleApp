@@ -1,1 +1,317 @@
-<h1>Мой новый сайт работает!</h1>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Школьное расписание: уроки, звонки и домашние задания</title>
+<meta name="description" content="Уроки, звонки и домашние задания в одном приложении. Работает офлайн, не требует установки из магазинов.">
+<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f131c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<!-- Метаданные для красивой ссылки в мессенджерах -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Школьное расписание">
+<meta property="og:description" content="Твоё расписание всегда под рукой">
+<!-- Иконка сайта: SVG в data-URI -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Crect x='14' y='17' width='36' height='33' rx='6'/%3E%3Cpath d='M14 28h36M24 12v10M40 12v10M23 38h6M35 38h6'/%3E%3C/g%3E%3C/svg%3E">
+
+<style>
+/* ===== Цвета: светлая тема по умолчанию ===== */
+:root{
+  --primary:#2563eb;
+  --on-primary:#ffffff;
+  --primary-soft:#dbe6ff;
+  --on-primary-soft:#12347e;
+  --bg:#f5f7fb;
+  --surface:#ffffff;
+  --text:#171b24;
+  --muted:#555e70;
+  --line:#dde2ec;
+  --shadow:0 1px 2px rgba(20,35,70,.06),0 8px 24px rgba(20,35,70,.08);
+  --shadow-hover:0 2px 4px rgba(20,35,70,.08),0 14px 34px rgba(20,35,70,.13);
+  --radius:16px;
+}
+/* ===== Тёмная тема включается по настройке системы ===== */
+@media (prefers-color-scheme:dark){
+  :root{
+    --primary:#8fb2ff;
+    --on-primary:#06215c;
+    --primary-soft:#1d3566;
+    --on-primary-soft:#dbe6ff;
+    --bg:#0f131c;
+    --surface:#1a202c;
+    --text:#e8ebf3;
+    --muted:#a7b0c2;
+    --line:#2c3444;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+    --shadow-hover:0 2px 4px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4);
+  }
+}
+
+/* ===== База ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
+.container{width:100%;max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+svg{display:block;flex:none}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a:focus-visible,button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+
+/* ===== Шапка ===== */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:700;font-size:1.05rem}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+nav{display:none;gap:4px}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 16px;border-radius:999px}
+nav a:hover{background:var(--primary-soft);color:var(--on-primary-soft)}
+section{scroll-margin-top:80px}
+
+/* ===== Главный блок ===== */
+.hero{padding:48px 0 56px}
+.hero-grid{display:grid;gap:48px;align-items:center}
+.hero-text{text-align:center}
+h1{font-size:clamp(2.1rem,7vw,3.5rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:20px auto 32px;max-width:34em;font-size:clamp(1.05rem,2.5vw,1.2rem);color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-family:inherit;font-size:1.05rem;font-weight:600;line-height:1;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);filter:brightness(1.07)}
+.btn:active{transform:translateY(0)}
+/* Неактивная кнопка APK */
+.btn[aria-disabled="true"]{background:var(--line);color:var(--muted);box-shadow:none;cursor:not-allowed;transform:none;filter:none}
+.badge{font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--surface);color:var(--text)}
+
+/* ===== Макет телефона (нарисован на CSS) ===== */
+.phone{width:min(300px,100%);margin:0 auto;padding:12px;border-radius:40px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-hover)}
+.screen{border-radius:30px;background:var(--bg);padding:20px 14px 16px;display:grid;gap:10px}
+.screen-title{font-weight:700;font-size:1.1rem;padding:0 4px}
+.now{background:var(--primary);color:var(--on-primary);border-radius:var(--radius);padding:16px}
+.now small{font-weight:600;font-size:.8rem}
+.now strong{display:block;font-size:1.35rem;margin:2px 0}
+.now p{font-size:.85rem}
+.bar{height:6px;border-radius:6px;margin-top:12px;background:rgba(127,150,200,.45);overflow:hidden}
+.bar i{display:block;width:62%;height:100%;background:var(--on-primary);border-radius:6px}
+.lesson{display:flex;justify-content:space-between;gap:8px;background:var(--surface);border-radius:var(--radius);padding:12px 14px;font-size:.9rem;font-weight:600}
+.lesson span:last-child{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.caption{text-align:center;font-size:.8rem;color:var(--muted);margin-top:10px}
+
+/* ===== Общие заголовки разделов ===== */
+.section{padding:48px 0}
+h2{font-size:clamp(1.6rem,4.5vw,2.2rem);text-align:center;line-height:1.2;margin-bottom:32px}
+
+/* ===== Карточки ===== */
+.grid{display:grid;gap:16px}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.card h3{font-size:1.15rem;line-height:1.3;margin-bottom:8px}
+.card p{color:var(--muted)}
+.chip{width:52px;height:52px;border-radius:var(--radius);background:var(--primary-soft);color:var(--on-primary-soft);display:grid;place-items:center;margin-bottom:16px}
+.chip .icon{width:28px;height:28px}
+
+/* ===== Инструкция по установке ===== */
+.guide h3{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.guide .chip{margin:0}
+.steps{list-style:none;counter-reset:step;display:grid;gap:14px}
+.steps li{counter-increment:step;display:flex;gap:14px;align-items:flex-start}
+.steps li::before{content:counter(step);flex:none;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.steps li>span{padding-top:3px}
+
+/* ===== Подвал ===== */
+footer{border-top:1px solid var(--line);margin-top:48px;padding:32px 0 calc(32px + env(safe-area-inset-bottom));text-align:center;color:var(--muted)}
+footer p:first-child{color:var(--text);font-weight:600;margin-bottom:4px}
+
+/* ===== Появление при прокрутке (только если работает JS) ===== */
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--delay,0s)}
+.js .reveal.visible{opacity:1;transform:none}
+
+/* ===== Планшеты и компьютеры ===== */
+@media (min-width:600px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:20px}
+  .actions{flex-direction:row;justify-content:center;max-width:none}
+}
+@media (min-width:760px){ nav{display:flex} }
+@media (min-width:960px){
+  .hero{padding:80px 0}
+  .hero-grid{grid-template-columns:1.35fr 1fr}
+  .hero-text{text-align:left}
+  .lead{margin-left:0}
+  .actions{justify-content:flex-start}
+  .features{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ===== Меньше движения, если так настроено в системе ===== */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .btn{transition:none}
+}
+</style>
+<!-- Помечаем, что JS включён: без него все блоки видны сразу -->
+<script>if('IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- Набор иконок: объявляем один раз и используем через <use> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C10 4.5 7 4 3 4.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V4.5C17 4 14 4.5 12 6v14.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></symbol>
+</svg>
+
+<!-- ===== Шапка ===== -->
+<header>
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <span class="logo"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+      Школьное расписание
+    </a>
+    <nav aria-label="Разделы">
+      <a href="#features">Возможности</a>
+      <a href="#install">Как установить</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== Главный блок ===== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text reveal">
+        <h1>Твоё расписание всегда под&nbsp;рукой</h1>
+        <p class="lead">Уроки, звонки и домашние задания в одном приложении. Работает офлайн, не требует установки из магазинов</p>
+        <div class="actions">
+          <!-- Ссылки задаются в настройках SITE внизу файла -->
+          <a class="btn" id="openApp" href="https://твой-сайт.netlify.app">
+            Открыть приложение <svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>
+          </a>
+          <a class="btn" id="apk" role="link" aria-disabled="true" tabindex="0" title="Скоро">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            Скачать APK <span class="badge" id="soon">Скоро</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal" style="--delay:.15s">
+        <div class="phone" role="img" aria-label="Пример экрана приложения: сейчас идёт алгебра, далее физика и литература">
+          <div class="screen" aria-hidden="true">
+            <div class="screen-title">Сегодня</div>
+            <div class="now">
+              <small>Сейчас идёт</small>
+              <strong>Алгебра</strong>
+              <p>Кабинет 24. До звонка 17 минут</p>
+              <div class="bar"><i></i></div>
+            </div>
+            <div class="lesson"><span>Физика</span><span>10:25</span></div>
+            <div class="lesson"><span>Литература</span><span>11:25</span></div>
+            <div class="lesson"><span>Английский язык</span><span>12:20</span></div>
+          </div>
+        </div>
+        <p class="caption">Пример экрана</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Возможности ===== -->
+  <section class="section" id="features">
+    <div class="container">
+      <h2 class="reveal">Возможности</h2>
+      <div class="grid features">
+        <article class="card reveal">
+          <div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div>
+          <h3>Расписание на неделю</h3>
+          <p>Все уроки по дням: легко узнать, что будет завтра и что взять с собой.</p>
+        </article>
+        <article class="card reveal" style="--delay:.08s">
+          <div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></div>
+          <h3>Звонки и перемены</h3>
+          <p>Время начала и конца каждого урока и длина перемен всегда перед глазами.</p>
+        </article>
+        <article class="card reveal" style="--delay:.16s">
+          <div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div>
+          <h3>Домашние задания</h3>
+          <p>Записывай задания по предметам, чтобы ничего не забыть.</p>
+        </article>
+        <article class="card reveal" style="--delay:.24s">
+          <div class="chip"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div>
+          <h3>Карточка «Сейчас идёт»</h3>
+          <p>Показывает, какой урок идёт в эту минуту.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Как установить ===== -->
+  <section class="section" id="install">
+    <div class="container">
+      <h2 class="reveal">Как установить</h2>
+      <div class="grid">
+        <article class="card guide reveal">
+          <h3><span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>Android</h3>
+          <ol class="steps">
+            <li><span>Открой сайт приложения в <b>Chrome</b></span></li>
+            <li><span>Нажми на меню <b>⋮</b></span></li>
+            <li><span>Выбери <b>«Установить приложение»</b></span></li>
+          </ol>
+        </article>
+        <article class="card guide reveal" style="--delay:.1s">
+          <h3><span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>iPhone</h3>
+          <ol class="steps">
+            <li><span>Открой сайт приложения в <b>Safari</b></span></li>
+            <li><span>Нажми <b>«Поделиться»</b></span></li>
+            <li><span>Выбери <b>«На экран Домой»</b></span></li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Подвал ===== -->
+<footer>
+  <div class="container">
+    <p>Сделано с любовью для школьников</p>
+    <p>© <span id="year">2026</span> <span id="author">Твоё имя</span></p>
+  </div>
+</footer>
+
+<script>
+// ===== НАСТРОЙКИ: меняй только эти три строки =====
+const SITE = {
+  appUrl: 'https://твой-сайт.netlify.app', // адрес твоего PWA
+  apkUrl: '',                              // например 'app.apk'; пусто = кнопка «Скоро»
+  author: 'Твоё имя'                       // имя автора в подвале
+};
+
+// Подставляем настройки в страницу
+document.getElementById('openApp').href = SITE.appUrl;
+document.getElementById('author').textContent = SITE.author;
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Если есть ссылка на APK, включаем кнопку
+if (SITE.apkUrl) {
+  const apk = document.getElementById('apk');
+  apk.href = SITE.apkUrl;
+  apk.setAttribute('download', '');
+  ['aria-disabled', 'title', 'role', 'tabindex'].forEach(name => apk.removeAttribute(name));
+  document.getElementById('soon').remove();
+}
+
+// Плавное появление блоков при прокрутке
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target); // анимируем только один раз
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+</script>
+</body>
+</html>
